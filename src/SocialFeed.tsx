@@ -6,8 +6,8 @@ const format = new Intl.DateTimeFormat('en-ZA', {dateStyle: 'medium', timeZone: 
 export function SocialFeed() {
   const [posts, setPosts] = useState<Post[]>([]);
   useEffect(() => {
-    const endpoint = import.meta.env.VITE_SOCIAL_FEED_URL;
-    if (!endpoint) return;
+    const endpoint = import.meta.env.VITE_SOCIAL_FEED_URL ||
+      'https://vthjdkwfvbfryofsmtdb.supabase.co/functions/v1/social-feed';
     const controller = new AbortController();
     fetch(endpoint, {signal: controller.signal}).then(async response => {
       if (response.ok) setPosts(await response.json());
