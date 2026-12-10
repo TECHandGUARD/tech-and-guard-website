@@ -1,3 +1,4 @@
+import {SocialFeed} from './SocialFeed';
 import {ArrowLeft, ArrowRight, Play} from 'lucide-react';
 import {blogHome, lindiFilm, productGuide} from './blog-content';
 import {LindiVideo} from './LindiVideo';
@@ -37,6 +38,7 @@ function BlogHome() {
           </div>
         </article>
       </section>
+      <SocialFeed/>
     </div>
   );
 }
