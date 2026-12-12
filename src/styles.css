@@ -201,6 +201,7 @@ body{background:#f3f8fb}
 .home-hero .button{border-radius:30px}
 .core-services .service-card-art{height:124px;position:relative;overflow:hidden;background:#09253a}
 .core-services .service-card-art img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(.9)}
+.core-services img[src="/images/independent-shop-owner.webp"]{object-position:18% 20%}
 .core-services .service-card-art>svg{display:none}
 .core-services .service-card-copy{padding:15px}
 .core-services .home-service{border:1px solid #d7e5ec}
