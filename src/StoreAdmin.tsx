@@ -15,6 +15,16 @@ import {PUBLIC_STORE_URL} from './admin-links';
 import {Orders} from './Orders';
 import {EnquiryQueue} from './EnquiryQueue';
 import {ShopOrders} from './ShopOrders';
+async function loadCatalogue(){
+ const catalogue:Product[]=[];
+ const pageSize=500;
+ for(let offset=0;;offset+=pageSize){
+  const page=await storeRequest('/rest/v1/corporate_products?select=*&order=title,sku&limit='+pageSize+'&offset='+offset);
+  if(!Array.isArray(page))throw new Error('Unable to load the catalogue.');
+  catalogue.push(...page);
+  if(page.length<pageSize)return catalogue;
+ }
+}
 export function StoreAdmin(){
  const [email,setEmail]=useState(''),[password,setPassword]=useState(''),[admin,setAdmin]=useState(false),[owner,setOwner]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
  const [rows,setRows]=useState<Product[]>([]),[orders,setOrders]=useState<OrderRequest[]>([]),[route,setRoute]=useState<AdminRoute>({section:'dashboard'});
@@ -22,7 +32,7 @@ export function StoreAdmin(){
  const [shopOrders,setShopOrders]=useState<ShopOrder[]>([]);
  const [sessionUser,setSessionUser]=useState(''),[accessRevision,setAccessRevision]=useState(0),[checking,setChecking]=useState(false),[dataLoading,setDataLoading]=useState(false),[dataError,setDataError]=useState(''),[hasData,setHasData]=useState(false),[navLocked,setNavLocked]=useState(false);
  const submitGuard=useRef(false),heading=useRef<HTMLHeadingElement>(null),loadVersion=useRef(0);
- const load=async()=>{const version=++loadVersion.current;setDataLoading(true);setDataError('');try{const [products,requests,shopSales]=await Promise.all([storeRequest('/rest/v1/corporate_products?select=*&order=title'),storeRequest('/rest/v1/corporate_orders?select=*&order=created_at.desc&limit=100'),storeRequest('/rest/v1/rpc/corporate_list_shop_orders',{method:'POST',body:JSON.stringify({p_limit:100})})]);if(!Array.isArray(products)||!Array.isArray(requests)||!Array.isArray(shopSales))throw new Error('Unable to load the dashboard.');if(version===loadVersion.current){setRows(products);setOrders(requests);setShopOrders(shopSales);setHasData(true);}}catch(error){if(version===loadVersion.current){setRows([]);setOrders([]);setShopOrders([]);setHasData(false);setDataError(error instanceof Error?error.message:'Dashboard data could not be loaded.');}throw error;}finally{if(version===loadVersion.current)setDataLoading(false);}};
+ const load=async()=>{const version=++loadVersion.current;setDataLoading(true);setDataError('');try{const [products,requests,shopSales]=await Promise.all([loadCatalogue(),storeRequest('/rest/v1/corporate_orders?select=*&order=created_at.desc&limit=100'),storeRequest('/rest/v1/rpc/corporate_list_shop_orders',{method:'POST',body:JSON.stringify({p_limit:100})})]);if(!Array.isArray(products)||!Array.isArray(requests)||!Array.isArray(shopSales))throw new Error('Unable to load the dashboard.');if(version===loadVersion.current){setRows(products);setOrders(requests);setShopOrders(shopSales);setHasData(true);}}catch(error){if(version===loadVersion.current){setRows([]);setOrders([]);setShopOrders([]);setHasData(false);setDataError(error instanceof Error?error.message:'Dashboard data could not be loaded.');}throw error;}finally{if(version===loadVersion.current)setDataLoading(false);}};
  useEffect(()=>{let alive=true;void corporateAuth.auth.getSession().then(({data,error})=>{if(!alive)return;if(error)setMessage(authErrorMessage(error,'login'));setStoreToken(data.session?.access_token||'');setSessionUser(data.session?.user.id||'');}).catch(()=>{if(alive)setMessage('Your session could not be checked. Try signing in below.');});const {data}=corporateAuth.auth.onAuthStateChange((_event,session)=>{if(alive){setStoreToken(session?.access_token||'');setSessionUser(session?.user.id||'');}});return()=>{alive=false;data.subscription.unsubscribe();loadVersion.current++;};},[]);
  useEffect(()=>{let alive=true;loadVersion.current++;setAdmin(false);setOwner(false);setRows([]);setOrders([]);setShopOrders([]);setDataError('');setDataLoading(false);setHasData(false);setChecking(Boolean(sessionUser));if(!sessionUser)return;
  setMessage('Signed in. Checking store administrator access…');
