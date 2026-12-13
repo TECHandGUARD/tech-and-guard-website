@@ -1,6 +1,7 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
 import {ArrowDownRight, ArrowUpRight, BatteryCharging, BriefcaseBusiness, Headphones, Minus, Package, Plus, ShoppingBag, Smartphone} from 'lucide-react';
 import './showroom.css';
+import {bannerStyle, defaultBanner, type Banner} from './ThemeBanner';
 import {EnquiryForm} from './EnquiryForm';
 import {storeCategories, storeCategory, type StoreCategory} from './store-categories';
 import {basketQuantityLimit, changeBasket, maxBasketLines, readBasket} from './basket';
@@ -33,6 +34,14 @@ function ProductImage({product}: {product: Product}) {
 }
 
 export function Store() {
+ const [banner,setBanner] = useState<Banner>(defaultBanner);
+ useEffect(() => {
+  const controller = new AbortController();
+  storeRequest('/rest/v1/rpc/corporate_live_theme',{signal:controller.signal}).then(theme => {
+   if(!controller.signal.aborted && theme && typeof theme === 'object' && 'headline' in theme && typeof theme.headline === 'string' && 'palette' in theme && (theme.palette==='classic' || theme.palette==='midnight')) setBanner({headline:theme.headline,palette:theme.palette});
+  }).catch(() => { /* The built-in banner remains available offline. */ });
+  return () => controller.abort();
+ },[]);
  const [products, setProducts] = useState<Product[]>([]);
  const [state, setState] = useState<'loading'|'ready'|'error'>('loading');
  const [reload, setReload] = useState(0);
@@ -121,11 +130,11 @@ export function Store() {
 
  return <div className="store-showroom">
   <ShopOrderStatus onPaid={clearBasketAfterPayment}/>
-  <header className="showroom-hero">
+  <header className="showroom-hero" style={bannerStyle(banner.palette)}>
    <div className="container showroom-hero-inner">
     <div>
      <p className="showroom-brand">TECH &amp; GUARD STORE</p>
-     <h1>Better gear for<br/>every day.</h1>
+     <h1>{banner.headline}</h1>
       <p className="showroom-lead">Shop laptop bags, charging gear and audio. Add your favourites to the basket, then ask us to confirm availability. Secure PayFast checkout is being prepared.</p>
      <div className="actions">
       <a className="button primary" href="#catalogue">Browse products <ArrowDownRight size={18} aria-hidden="true"/></a>
