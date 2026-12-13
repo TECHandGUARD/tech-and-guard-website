@@ -1,4 +1,5 @@
 import './admin.css';
+import {StoreThemeEditor} from './StoreThemeEditor';
 import {useEffect,useRef,useState} from 'react';
 import {checkAdminAccess} from './admin-access';
 import {authErrorMessage} from './auth-errors';
@@ -62,6 +63,14 @@ export function StoreAdmin(){
  const refresh=async()=>{setBusy(true);setMessage('');try{const access=await checkAdminAccess(storeRequest);setOwner(access.owner);await load().catch(()=>{});}catch(error){setMessage(error instanceof Error?error.message:'Refresh failed.');setAdmin(false);}finally{setBusy(false);}};
  if(admin)return <AdminShell section={tab} owner={owner} locked={navLocked} onNavigate={navigate} toolbar={<><button className="button secondary" disabled={busy||dataLoading||navLocked} onClick={()=>void refresh()}>Refresh data</button><button className="button secondary" disabled={busy||navLocked} onClick={()=>void logout()}>Sign out</button></>}>
  {message&&<p className="admin-notice" role="status">{message}</p>}{dataLoading&&<p className="admin-notice" role="status">Loading store data…</p>}{dataError&&<p className="admin-notice is-error" role="alert">{dataError} Use Refresh data to retry.</p>}{navLocked&&<p className="admin-notice" role="status">Finish or retry the current stock adjustment before leaving this section.</p>}
+ {tab==='online-store'&&<section className="store-panel">
+  <h2>Storefront</h2>
+  <div className="actions">
+   <a className="button primary" href={PUBLIC_STORE_URL}>View online store</a>
+   <a className="button secondary" href={new URL('/store-themes/',PUBLIC_STORE_URL).href}>Browse theme previews</a>
+  </div>
+  {owner && <StoreThemeEditor/>}
+ </section>}
  {hasData&&<>{tab==='dashboard'&&<AdminOverview products={rows} orders={orders} shopOrders={shopOrders} onNavigate={navigate}/>}{(tab==='executive'||tab==='analytics'||tab==='finance')&&<OperationsInsights products={rows} orders={orders} finance={tab==='finance'}/>}{tab==='products'&&<Inventory key={task} initiallyPublished={task==='published'} products={rows} refresh={load} onLockChange={setNavLocked}/>}{(tab==='inventory'||tab==='stock-adjustments')&&<InventoryWorkspace key={task??tab} initiallyAttention={task==='stock-alerts'} products={rows} refresh={load} mode={tab} onLockChange={setNavLocked}/>}{tab==='orders'&&<>
   <div role="group" className="catalogue-views" aria-label="Order workspace">
    <button aria-pressed={!task} onClick={()=>navigate('orders')}>All shop orders</button>
