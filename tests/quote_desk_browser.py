@@ -19,6 +19,7 @@ def encode(value): return urlsafe_b64encode(json.dumps(value).encode()).decode()
 
 def verify(browser, base, width):
     rows=[]
+    stock_events=[]
     page_errors=[]
     user={'id':staff,'aud':'authenticated','role':'authenticated','email':'quote-staff@example.invalid','app_metadata':{},'user_metadata':{}}
     expires=int(time())+3600
@@ -41,6 +42,13 @@ def verify(browser, base, width):
         if name=='corporate_is_admin': data=True
         elif name=='corporate_staff_role': data='staff'
         elif name in ('corporate_products','corporate_orders','corporate_list_shop_orders'): data=workspace_records(name)
+        elif name=='corporate_stock_workspace':
+            data=dict(balances=[],holds={},history=stock_events)
+        elif name=='corporate_stock_operation':
+            command=payload['command']
+            assert command['lines']==[{'sku':'A','quantity':2}] and command['action']=='receive'
+            data=payload['request_id']
+            stock_events.append(dict(command,id=data,created_at='2026-12-12T12:00:00Z',closed=False))
         elif name=='corporate_quote_desk_enquiries':
             data=[row for row in rows if not payload['p_overdue'] or row['follow_up_on']<date.today().isoformat()]
         elif name=='corporate_log_enquiry':
