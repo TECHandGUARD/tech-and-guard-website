@@ -1,4 +1,5 @@
 import './admin.css';
+import {StoreThemeEditor} from './StoreThemeEditor';
 import {useEffect,useRef,useState} from 'react';
 import {checkAdminAccess} from './admin-access';
 import {authErrorMessage} from './auth-errors';
@@ -68,6 +69,7 @@ export function StoreAdmin(){
    <a className="button primary" href={PUBLIC_STORE_URL}>View online store</a>
    <a className="button secondary" href={new URL('/store-themes/',PUBLIC_STORE_URL).href}>Browse theme previews</a>
   </div>
+  {owner && <StoreThemeEditor/>}
  </section>}
  {hasData&&<>{tab==='dashboard'&&<AdminOverview products={rows} orders={orders} shopOrders={shopOrders} onNavigate={navigate}/>}{(tab==='executive'||tab==='analytics'||tab==='finance')&&<OperationsInsights products={rows} orders={orders} finance={tab==='finance'}/>}{tab==='products'&&<Inventory key={task} initiallyPublished={task==='published'} products={rows} refresh={load} onLockChange={setNavLocked}/>}{(tab==='inventory'||tab==='stock-adjustments')&&<InventoryWorkspace key={task??tab} initiallyAttention={task==='stock-alerts'} products={rows} refresh={load} mode={tab} onLockChange={setNavLocked}/>}{tab==='orders'&&<>
   <div role="group" className="catalogue-views" aria-label="Order workspace">
