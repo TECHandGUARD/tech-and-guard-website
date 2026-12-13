@@ -1,4 +1,4 @@
-export type AdminSection='dashboard'|'executive'|'analytics'|'finance'|'enquiries'|'orders'|'products'|'inventory'|'stock-adjustments'|'customers'|'imports'|'staff'|'permissions'|'audit'|'settings'|'roadmap';
+export type AdminSection='dashboard'|'online-store'|'executive'|'analytics'|'finance'|'enquiries'|'orders'|'products'|'inventory'|'stock-adjustments'|'customers'|'imports'|'staff'|'permissions'|'audit'|'settings'|'roadmap';
 export type AdminNavItem={id:string;label:string;section?:AdminSection;ownerOnly?:boolean};
 export const adminGroups:Array<{label:string;items:AdminNavItem[]}>= [
  {label:'Store',items:[
@@ -16,6 +16,7 @@ export const adminGroups:Array<{label:string;items:AdminNavItem[]}>= [
   {id:'suppliers',label:'Suppliers & purchasing'},
   {id:'stock-alerts',label:'Back-in-stock subscribers'}
  ]},
+ {label:'Sales channels',items:[{id:'online-store',label:'Online Store',section:'online-store'}]},
  {label:'Reports',items:[
   {id:'executive',label:'Operations summary',section:'executive'},
   {id:'analytics',label:'Request analytics',section:'analytics'},
