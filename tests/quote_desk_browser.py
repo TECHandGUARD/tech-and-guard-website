@@ -42,6 +42,9 @@ def verify(browser, base, width):
         if name=='corporate_is_admin': data=True
         elif name=='corporate_staff_role': data='staff'
         elif name in ('corporate_products','corporate_orders','corporate_list_shop_orders'): data=workspace_records(name)
+        elif name=='corporate_daily_reconciliation':
+            data=dict(till=[dict(reference='Pilot-1',cents=12500,lines=[dict(sku='A',quantity=1)])],
+                      payments=[],refunds=[],movements=[],warehouse=[])
         elif name=='corporate_stock_workspace':
             data=dict(balances=[],holds={},history=stock_events)
         elif name=='corporate_stock_operation':

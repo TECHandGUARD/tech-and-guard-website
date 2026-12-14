@@ -1,3 +1,4 @@
+import {DailyReconciliation} from './DailyReconciliation';
 import {useEffect,useRef,useState} from 'react';
 import type {Product} from './commerce';
 import {StoreRejection,storeRequest} from './store-api';
@@ -12,6 +13,7 @@ const newLine=():Line=>({sku:'',quantity:1});
 
 export function StockOperations({products,refresh,onLockChange}:{products:Product[];refresh:()=>Promise<void>;onLockChange:(value:boolean)=>void}){
  const [data,setData]=useState<Workspace|null>(null),[offset,setOffset]=useState(0),[version,reload]=useState(0);
+ const [report,setReport]=useState(false),[receipt,setReceipt]=useState('');
  const [action,setAction]=useState<Action>('receive'),[reference,setReference]=useState(''),[department,setDepartment]=useState('');
  const [family,setFamily]=useState(''),[size,setSize]=useState(''),[colour,setColour]=useState('');
  const [lines,setLines]=useState<Line[]>([newLine()]),[search,setSearch]=useState('');
@@ -32,7 +34,7 @@ export function StockOperations({products,refresh,onLockChange}:{products:Produc
    sending.current=true;setBusy(true);onLockChange(true);setError('');setMessage('');
    try{
      await storeRequest('/rest/v1/rpc/corporate_stock_operation',{method:'POST',body:pending.current});
-     pending.current='';setRetry(false);setLines([newLine()]);setReference('');setDepartment('');
+     pending.current='';setRetry(false);setLines([newLine()]);setReference('');setDepartment('');setReceipt('');
      setMessage('Stock operation recorded.');setOffset(0);reload(v=>v+1);
      try{await refresh();}catch{setMessage('Operation recorded. Refresh store data for the latest shop quantities.');}
    }catch(e){
@@ -47,6 +49,7 @@ export function StockOperations({products,refresh,onLockChange}:{products:Produc
  return <section className="store-panel">
   <div className="admin-card-heading"><h2>Shop &amp; warehouse</h2><button disabled={busy} onClick={()=>reload(v=>v+1)}>Reload workspace</button></div>
   <p>The shop shares stock with online checkout. Departmental reservations draw from the warehouse.</p>
+  <button aria-expanded={report} onClick={()=>setReport(!report)}>Daily reconciliation</button>{report&&<DailyReconciliation key={version}/>}
   {message&&<p role="status">{message}</p>}{error&&<p role="alert">{error}</p>}
   {retry&&<button disabled={busy} onClick={()=>void save()}>Retry the same operation</button>}
   {readError?<p role="alert">{readError}</p>:!data?<p role="status">Loading locations and orders…</p>:<>
@@ -56,9 +59,10 @@ export function StockOperations({products,refresh,onLockChange}:{products:Produc
   {!shown.length&&<p>No matching stock.</p>}
   {shown.length>50&&<div className="actions"><button disabled={!stockPage} onClick={()=>setStockPage(stockPage-1)}>Previous stock page</button><span>{stockPage+1} / {Math.ceil(shown.length/50)}</span><button disabled={(stockPage+1)*50>=shown.length} onClick={()=>setStockPage(stockPage+1)}>Next stock page</button></div>}
   <h3>Record an operation</h3>
-  <form className="product-editor" onSubmit={e=>{e.preventDefault();void save({action,reference,department:action==='reserve'?department:'',lines:action==='warehouse_count'?lines.map(l=>({...l,expected_on_hand:balances.get(l.sku)?.on_hand??0})):lines,...(action==='variant'?{family,size,colour}:{})});}}>
+  <form className="product-editor" onSubmit={e=>{e.preventDefault();void save({action,reference,...(action==='till_sale'?{receipt_cents:Math.round(Number(receipt)*100)}:{}),department:action==='reserve'?department:'',lines:action==='warehouse_count'?lines.map(l=>({...l,expected_on_hand:balances.get(l.sku)?.on_hand??0})):lines,...(action==='variant'?{family,size,colour}:{})});}}>
    <fieldset disabled={busy||retry}><label>Operation<select value={action} onChange={e=>{const next=e.target.value as Action;setAction(next);if(next==='variant')setLines([newLine()]);}}>{(Object.keys(labels) as Action[]).filter(k=>k!=='dispatch'&&k!=='cancel').map(k=><option key={k} value={k}>{labels[k]}</option>)}</select></label>
    {action==='warehouse_count'&&<p>Enter the total physically counted, including units reserved for departments.</p>}
+   {action==='till_sale'&&<label>Paid receipt total (R)<input required type="number" min="0.01" max="9999999.99" step="0.01" value={receipt} onChange={e=>setReceipt(e.target.value)}/></label>}
    {action==='till_sale'&&<p>Record a sale already paid at the till. Enter its receipt number for reconciliation.</p>}
    <label>Reference (receipt, delivery note or order number)<input required maxLength={120} value={reference} onChange={e=>setReference(e.target.value)}/></label>
    {action==='reserve'&&<label>Department<input required maxLength={120} value={department} onChange={e=>setDepartment(e.target.value)}/></label>}
