@@ -9,6 +9,7 @@ import {Product,OrderRequest,ShopOrder} from './commerce';
 import {Inventory} from './Inventory';
 import {InventoryWorkspace,AuditEvents} from './InventoryWorkspace';
 import {AdminShell} from './AdminShell';
+import {DirectShipments} from './DirectShipments';
 import {Purchasing} from './Purchasing';
 import {AdminOverview,OperationsInsights,CustomerRequests,FeatureReadiness,RolePermissions} from './AdminOverview';
 import {AdminRoute,AdminSection,AdminTask,adminHash,parseAdminRoute} from './admin-navigation';
@@ -63,7 +64,7 @@ export function StoreAdmin(){
  const refresh=async()=>{setBusy(true);setMessage('');try{const access=await checkAdminAccess(storeRequest);setOwner(access.owner);await load().catch(()=>{});}catch(error){setMessage(error instanceof Error?error.message:'Refresh failed.');setAdmin(false);}finally{setBusy(false);}};
  if(admin)return <AdminShell section={tab} owner={owner} locked={navLocked} onNavigate={navigate} toolbar={<><button className="button secondary" disabled={busy||dataLoading||navLocked} onClick={()=>void refresh()}>Refresh data</button><button className="button secondary" disabled={busy||navLocked} onClick={()=>void logout()}>Sign out</button></>}>
  {message&&<p className="admin-notice" role="status">{message}</p>}{dataLoading&&<p className="admin-notice" role="status">Loading store data…</p>}{dataError&&<p className="admin-notice is-error" role="alert">{dataError} Use Refresh data to retry.</p>}{navLocked&&<p className="admin-notice" role="status">Finish or retry the current stock adjustment before leaving this section.</p>}
- {hasData&&<>{tab==='dashboard'&&<AdminOverview products={rows} orders={orders} shopOrders={shopOrders} onNavigate={navigate}/>}{(tab==='executive'||tab==='analytics'||tab==='finance')&&<OperationsInsights products={rows} orders={orders} finance={tab==='finance'}/>}{tab==='suppliers'&&<Purchasing products={rows} refresh={load}/>} {tab==='products'&&<Inventory key={task} initiallyPublished={task==='published'} products={rows} refresh={load} onLockChange={setNavLocked}/>}{(tab==='inventory'||tab==='stock-adjustments')&&<InventoryWorkspace key={task??tab} initiallyAttention={task==='stock-alerts'} products={rows} refresh={load} mode={tab} onLockChange={setNavLocked}/>}{tab==='orders'&&<>
+ {hasData&&<>{tab==='dashboard'&&<AdminOverview products={rows} orders={orders} shopOrders={shopOrders} onNavigate={navigate}/>}{(tab==='executive'||tab==='analytics'||tab==='finance')&&<OperationsInsights products={rows} orders={orders} finance={tab==='finance'}/>}{tab==='suppliers'&&<><Purchasing products={rows} refresh={load}/><DirectShipments products={rows}/></>} {tab==='products'&&<Inventory key={task} initiallyPublished={task==='published'} products={rows} refresh={load} onLockChange={setNavLocked}/>}{(tab==='inventory'||tab==='stock-adjustments')&&<InventoryWorkspace key={task??tab} initiallyAttention={task==='stock-alerts'} products={rows} refresh={load} mode={tab} onLockChange={setNavLocked}/>}{tab==='orders'&&<>
   <div role="group" className="catalogue-views" aria-label="Order workspace">
    <button aria-pressed={!task} onClick={()=>navigate('orders')}>All shop orders</button>
    <button aria-pressed={task==='to-fulfil'} onClick={()=>navigate('orders','to-fulfil')}>To fulfil</button>

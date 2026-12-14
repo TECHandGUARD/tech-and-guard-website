@@ -19,6 +19,7 @@ def encode(value): return urlsafe_b64encode(json.dumps(value).encode()).decode()
 
 def verify(browser, base, width):
     rows=[]
+    parcels=[]
     purchase_orders=[]
     sample_order=dict(id='fixture-reserve',action='reserve',reference='SCI-042',department='Science',
                       lines=[dict(sku='B',quantity=40)],remaining=[dict(sku='B',quantity=40)],
@@ -46,6 +47,17 @@ def verify(browser, base, width):
         if name=='corporate_is_admin': data=True
         elif name=='corporate_staff_role': data='staff'
         elif name in ('corporate_products','corporate_orders','corporate_list_shop_orders'): data=workspace_records(name)
+        elif name=='corporate_direct_shipment_list':
+            data=[p for p in parcels if not payload['order_reference'] or p['order_ref']==payload['order_reference']]
+        elif name=='corporate_direct_shipment_save':
+            data=payload['parcel_id']
+            cmd=payload['details']
+            if cmd['action']=='open':
+                assert cmd['channel']=='Takealot' and cmd['lines']==[dict(sku='A',quantity=2)]
+                parcels.append(dict(**cmd,id=data,status='Awaiting dispatch',tracking=None,carrier=None))
+            else:
+                parcel=next(p for p in parcels if p['id']==data)
+                parcel.update(cmd,status=cmd['action'])
         elif name=='corporate_purchase_list': data=purchase_orders
         elif name=='corporate_purchase_action':
             cmd=payload['cmd']
