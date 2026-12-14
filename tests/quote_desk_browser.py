@@ -19,6 +19,7 @@ def encode(value): return urlsafe_b64encode(json.dumps(value).encode()).decode()
 
 def verify(browser, base, width):
     rows=[]
+    purchase_orders=[]
     sample_order=dict(id='fixture-reserve',action='reserve',reference='SCI-042',department='Science',
                       lines=[dict(sku='B',quantity=40)],remaining=[dict(sku='B',quantity=40)],
                       created_at='2026-12-12T11:00:00Z',closed=False)
@@ -45,6 +46,18 @@ def verify(browser, base, width):
         if name=='corporate_is_admin': data=True
         elif name=='corporate_staff_role': data='staff'
         elif name in ('corporate_products','corporate_orders','corporate_list_shop_orders'): data=workspace_records(name)
+        elif name=='corporate_purchase_list': data=purchase_orders
+        elif name=='corporate_purchase_action':
+            cmd=payload['cmd']
+            data=payload['key']
+            if cmd['action']=='open':
+                assert cmd['supplier']=='Syntech' and cmd['lines']==[dict(sku='A',quantity=10)]
+                purchase_orders.append(dict(id=data,reference=cmd['reference'],supplier='Syntech',expected_on=None,
+                                        closed_at=None,lines=[dict(sku='A',ordered=10,received=0)]))
+            elif cmd['action']=='receive':
+                assert cmd['quantity']==4 and cmd['delivery_note']=='DN-1'
+                purchase_orders[0]['lines'][0]['received']=4
+            else: raise AssertionError(cmd)
         elif name=='corporate_daily_reconciliation':
             data=dict(till=[dict(reference='Pilot-1',cents=12500,lines=[dict(sku='A',quantity=1)])],
                       payments=[],refunds=[],movements=[],warehouse=[])
