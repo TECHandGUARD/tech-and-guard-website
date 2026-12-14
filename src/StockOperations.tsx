@@ -7,12 +7,13 @@ const labels={receive:'Receive into warehouse',warehouse_count:'Count warehouse 
 type Action=keyof typeof labels;
 type Line={sku:string;quantity:number};
 type Balance={sku:string;family:string;size:string;colour:string;on_hand:number;allocated:number};
-type Entry={id:string;action:Action;reference:string;department:string;lines:Line[];created_at:string;closed:boolean};
+type Entry={id:string;action:Action;reference:string;department:string;lines:Line[];created_at:string;closed:boolean;remaining?:Line[]};
 type Workspace={balances:Balance[];holds:Record<string,number>;history:Entry[]};
 const newLine=():Line=>({sku:'',quantity:1});
 
 export function StockOperations({products,refresh,onLockChange}:{products:Product[];refresh:()=>Promise<void>;onLockChange:(value:boolean)=>void}){
  const [data,setData]=useState<Workspace|null>(null),[offset,setOffset]=useState(0),[version,reload]=useState(0);
+ const [dispatchId,selectDispatch]=useState('');
  const [report,setReport]=useState(false),[receipt,setReceipt]=useState('');
  const [action,setAction]=useState<Action>('receive'),[reference,setReference]=useState(''),[department,setDepartment]=useState('');
  const [family,setFamily]=useState(''),[size,setSize]=useState(''),[colour,setColour]=useState('');
@@ -34,7 +35,7 @@ export function StockOperations({products,refresh,onLockChange}:{products:Produc
    sending.current=true;setBusy(true);onLockChange(true);setError('');setMessage('');
    try{
      await storeRequest('/rest/v1/rpc/corporate_stock_operation',{method:'POST',body:pending.current});
-     pending.current='';setRetry(false);setLines([newLine()]);setReference('');setDepartment('');setReceipt('');
+     pending.current='';selectDispatch('');setRetry(false);setLines([newLine()]);setReference('');setDepartment('');setReceipt('');
      setMessage('Stock operation recorded.');setOffset(0);reload(v=>v+1);
      try{await refresh();}catch{setMessage('Operation recorded. Refresh store data for the latest shop quantities.');}
    }catch(e){
@@ -73,9 +74,28 @@ export function StockOperations({products,refresh,onLockChange}:{products:Produc
    <button className="button primary" type="submit">{labels[action]}</button></fieldset>
   </form>
   <h3>Department orders and movement history</h3>
-  <div className="store-table"><table><thead><tr><th>Reference / date</th><th>Operation</th><th>Items</th><th>Next step</th></tr></thead><tbody>{data.history.map(row=><tr key={row.id}><td>{row.reference}<small className="sku">{row.department} {new Date(row.created_at).toLocaleDateString('en-ZA')}</small></td><td>{labels[row.action]}</td><td>{row.lines.map(l=><div key={l.sku}>{l.sku}{row.action!=='variant'&&' × '+l.quantity}</div>)}</td><td>{row.action==='reserve'&&(row.closed?'Closed':(['dispatch','cancel'] as const).map(a=><button key={a} disabled={busy||retry} onClick={()=>void save({action:a,reservation:row.id})}>{labels[a]}</button>))}</td></tr>)}</tbody></table></div>
+  <div className="store-table"><table><thead><tr><th>Reference / date</th><th>Operation</th><th>Items</th><th>Next step</th></tr></thead><tbody>{data.history.map(row=><tr key={row.id}><td>{row.reference}<small className="sku">{row.department} {new Date(row.created_at).toLocaleDateString('en-ZA')}</small></td><td>{labels[row.action]}</td><td>{row.lines.map(l=><div key={l.sku}>{l.sku}{row.action!=='variant'&&' × '+l.quantity}</div>)}</td><td> {row.action==='reserve'&&(row.closed?'Closed':<>
+    {(row.remaining??row.lines).map(l=><div key={l.sku}>{l.sku} · {l.quantity} outstanding</div>)}
+    {dispatchId===row.id?<DispatchForm key={JSON.stringify(row.remaining??row.lines)} remaining={row.remaining??row.lines} disabled={busy||retry}
+      cancel={()=>selectDispatch('')} submit={lines=>void save({action:'dispatch',reservation:row.id,lines})}/>:
+      <><button disabled={busy||retry} onClick={()=>selectDispatch(row.id)}>Dispatch items</button>
+      <button disabled={busy||retry} onClick={()=>void save({action:'cancel',reservation:row.id})}>Release remaining stock</button></>}
+    </>)}</td></tr>)}</tbody></table></div>
   {!data.history.length&&<p>No operations on this page.</p>}
   <div className="actions"><button disabled={!offset||busy} onClick={()=>setOffset(offset-50)}>Newer</button><span>Page {offset/50+1}</span><button disabled={data.history.length<50||busy} onClick={()=>setOffset(offset+50)}>Older</button></div>
   </>}
  </section>;
+}
+
+function DispatchForm({remaining,disabled,submit,cancel}:{remaining:Line[];disabled:boolean;submit:(lines:Line[])=>void;cancel:()=>void}){
+ const [quantities,setQuantities]=useState<Record<string,number>>({});
+ const lines=remaining.map(l=>({sku:l.sku,quantity:quantities[l.sku]??0})).filter(l=>l.quantity>0);
+ return <form onSubmit={e=>{e.preventDefault();if(lines.length)submit(lines);}}>
+  <fieldset disabled={disabled}><legend>Quantities to dispatch now</legend>
+  {remaining.map(l=><label key={l.sku}>{l.sku} (up to {l.quantity})
+   <input type="number" min={0} max={l.quantity} step={1} value={quantities[l.sku]??''}
+    onChange={e=>setQuantities({...quantities,[l.sku]:Number(e.target.value)})}/></label>)}
+  <button type="button" onClick={()=>setQuantities(Object.fromEntries(remaining.map(l=>[l.sku,l.quantity])))}>Fill all remaining</button>
+  <button type="submit" disabled={!lines.length}>Confirm dispatch</button>
+  <button type="button" onClick={cancel}>Back</button></fieldset></form>;
 }
