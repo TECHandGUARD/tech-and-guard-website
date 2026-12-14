@@ -6,8 +6,9 @@ test('admin routes reject unknown, planned and owner-only views for staff',()=>{
  assert.equal(parseAdminSection('#audit',false),'dashboard');
  assert.equal(parseAdminSection('#staff',false),'dashboard');
  assert.equal(parseAdminSection('#audit',true),'audit');
- assert.equal(parseAdminSection('#suppliers',true),'dashboard');
+ assert.equal(parseAdminSection('#shipping',true),'dashboard');
  assert.equal(parseAdminSection('#access_token=untrusted',true),'dashboard');
+ assert.equal(parseAdminSection('#suppliers',false),'suppliers');
  assert.ok(!availableAdminItems(false).some(i=>i.ownerOnly));
 });
 test('inventory alerts share one navigation destination and core business areas stay represented',()=>{
