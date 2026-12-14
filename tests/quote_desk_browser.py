@@ -19,7 +19,10 @@ def encode(value): return urlsafe_b64encode(json.dumps(value).encode()).decode()
 
 def verify(browser, base, width):
     rows=[]
-    stock_events=[]
+    sample_order=dict(id='fixture-reserve',action='reserve',reference='SCI-042',department='Science',
+                      lines=[dict(sku='B',quantity=40)],remaining=[dict(sku='B',quantity=40)],
+                      created_at='2026-12-12T11:00:00Z',closed=False)
+    stock_events=[sample_order]
     page_errors=[]
     user={'id':staff,'aud':'authenticated','role':'authenticated','email':'quote-staff@example.invalid','app_metadata':{},'user_metadata':{}}
     expires=int(time())+3600
@@ -49,7 +52,12 @@ def verify(browser, base, width):
             data=dict(balances=[],holds={},history=stock_events)
         elif name=='corporate_stock_operation':
             command=payload['command']
-            assert command['lines']==[{'sku':'A','quantity':2}] and command['action']=='receive'
+            if command['action']=='dispatch':
+                assert command['reservation']==sample_order['id'] and command['lines']==[dict(sku='B',quantity=32)]
+                sample_order['remaining']=[dict(sku='B',quantity=8)]
+                command=dict(command,reference='SCI-042',department='Science')
+            else:
+                assert command['lines']==[{'sku':'A','quantity':2}] and command['action']=='receive'
             data=payload['request_id']
             stock_events.append(dict(command,id=data,created_at='2026-12-12T12:00:00Z',closed=False))
         elif name=='corporate_quote_desk_enquiries':
