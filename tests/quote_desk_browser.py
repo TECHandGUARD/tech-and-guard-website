@@ -58,6 +58,10 @@ def verify(browser, base, width):
             else:
                 parcel=next(p for p in parcels if p['id']==data)
                 parcel.update(cmd,status=cmd['action'])
+        elif name=='corporate_import_direct_shipments':
+            assert payload['parcels']==[dict(channel='Amazon',supplier='Syntech',order_ref='009',parcel_ref='S9',lines=[dict(sku='A',quantity=3)])]
+            parcels.extend(dict(**p,id='imported',status='Awaiting dispatch',tracking=None,carrier=None) for p in payload['parcels'])
+            data=dict(added=1,existing=0)
         elif name=='corporate_purchase_list': data=purchase_orders
         elif name=='corporate_purchase_action':
             cmd=payload['cmd']
