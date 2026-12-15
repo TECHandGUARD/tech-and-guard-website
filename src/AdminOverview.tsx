@@ -30,7 +30,7 @@ const coverage:Record<string,Capability>={
  inventory:{status:'Available',scope:'Shop and warehouse balances, variants, counts and reservations.',section:'inventory'},
  'stock-adjustments':{status:'Available',scope:'Record adjustments and inspect stock movement history.',section:'stock-adjustments'},
  imports:{status:'Available',scope:'Preview and import the product catalogue.',section:'imports'},
- suppliers:{status:'Partial',scope:'Record supplier orders, receive deliveries by SKU and close outstanding units. Track supplier-to-customer parcels by sales channel. Supplier feeds and marketplace order imports are pending.',section:'suppliers'},
+ suppliers:{status:'Partial',scope:'Record supplier orders, receive deliveries by SKU and close outstanding units. Track supplier-to-customer parcels by sales channel. Import parcels using the Tech & Guard CSV template. Automatic supplier feeds and seller-account synchronisation are pending.',section:'suppliers'},
  executive:{status:'Available',scope:'Review operational stock and order indicators.',section:'executive'},
  analytics:{status:'Partial',scope:'Request analytics. Sales attribution is pending.',section:'analytics'},
  finance:{status:'Partial',scope:'Financial overview and a daily reconciliation report in Inventory. Saved close approval is pending.',section:'finance'},

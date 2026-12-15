@@ -2,7 +2,8 @@ import {useEffect,useRef,useState} from 'react';
 import type {Product} from './commerce';
 import {storeRequest,StoreRejection} from './store-api';
 
-const channels=['Tech & Guard','Makro','Takealot','Amazon'];
+import {salesChannels as channels} from './parcel-import';
+import {ParcelImport} from './ParcelImport';
 type Parcel={id:string;channel:string;order_ref:string;supplier:string;parcel_ref:string;lines:{sku:string;quantity:number}[];status:string;carrier:string|null;tracking:string|null};
 type Command={parcel_id:string;details:Record<string,unknown>};
 
@@ -36,6 +37,7 @@ export function DirectShipments({products}:{products:Product[]}){
  return <section className="store-panel" aria-labelledby="direct-title">
   <div className="admin-card-heading"><h2 id="direct-title">Direct supplier shipments</h2><button disabled={locked} onClick={()=>{setEditor(editor==='new'?'':'new');setLineCount(1);}}> {editor==='new'?'Hide parcel form':'New direct shipment'} </button></div>
   <p>Track parcels sent directly to customers. Record the sales channel manually. Warehouse and shop quantities stay the same.</p>
+  <ParcelImport products={products} onSaved={()=>{setQuery('');setOffset(0);reload(n=>n+1);}}/>
   {error&&<p role="alert">{error}</p>}{message&&<p role="status">{message}</p>}
   {retry&&<button disabled={busy} onClick={()=>void save(retry)}>Retry parcel submission</button>}
   {editor==='new'&&<form className="product-editor" onSubmit={e=>{
