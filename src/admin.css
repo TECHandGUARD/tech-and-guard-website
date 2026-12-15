@@ -125,3 +125,8 @@
  .admin-app .catalogue-table td:last-child {display:flex;flex-wrap:wrap;gap:6px;border-top:1px solid var(--executive-line);padding-top:10px}
  .admin-app .catalogue-table td:last-child button {min-height:44px}
 }
+.admin-app .parcel-import > a{display:table;margin:12px 0;text-decoration:underline}
+.admin-app .parcel-import > label{display:block}
+.admin-app .parcel-review{list-style:none;padding:0;margin:16px 0}
+.admin-app .parcel-review li{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;border-top:1px solid var(--executive-line);padding:12px 0;overflow-wrap:anywhere}
+@media(max-width:760px){.admin-app .parcel-review li{grid-template-columns:1fr;gap:4px}}

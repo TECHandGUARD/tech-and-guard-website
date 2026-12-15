@@ -26,13 +26,14 @@ export function ParcelImport({products,onSaved}:{products:Product[];onSaved:()=>
   }catch(e){setError(e instanceof Error?e.message:'Could not confirm import. Retry the same file.');}
   finally{submitting.current=false;setBusy(false);}
  }
- return <details className="store-panel"><summary>Import supplier parcels from CSV</summary>
+ return <details className="store-panel parcel-import"><summary>Import supplier parcels from CSV</summary>
   <p>Copy your marketplace order references and supplier parcel details into the template. Use one row per SKU. You can review up to 50 parcels before saving.</p>
   <a href={'data:text/csv;charset=utf-8,'+encodeURIComponent(parcelTemplate)} download="tech-guard-parcels.csv">Download parcel template</a>
   <label>Parcel CSV file<input type="file" accept=".csv,text/csv" disabled={busy} onChange={e=>{void preview(e.target.files?.[0]);e.target.value='';}}/></label>
   {error&&<p role="alert">{error}</p>}{message&&<p role="status">{message}</p>}
-  {draft.length>0&&<><h3>Review parcel import</h3><div className="store-table"><table><thead><tr><th>Channel and order</th><th>Supplier and parcel</th><th>SKU and units</th></tr></thead>
-   <tbody>{draft.map((p,i)=><tr key={i}><td>{p.channel} · {p.order_ref}</td><td>{p.supplier} · {p.parcel_ref}</td><td>{p.lines.map(l=><div key={l.sku}>{l.sku} × {l.quantity}</div>)}</td></tr>)}</tbody></table></div>
+  {draft.length>0&&<><h3>Review parcel import</h3><ul className="parcel-review">
+   {draft.map((p,i)=><li key={i}><strong>{p.channel} · {p.order_ref}</strong>
+    <span>{p.supplier} · Parcel {p.parcel_ref}</span><span>{p.lines.map(l=>l.sku+' × '+l.quantity).join(', ')}</span></li>)}</ul>
    <p>Matching parcels are skipped. A conflicting quantity or SKU stops the whole import.</p>
    <button disabled={busy} onClick={()=>void submit()}>{busy?'Saving parcels…':'Confirm parcel import ('+draft.length+')'}</button> <button disabled={busy} onClick={()=>setDraft([])}>Discard preview</button></>}
  </details>;
