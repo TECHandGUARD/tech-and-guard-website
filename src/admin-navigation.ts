@@ -1,4 +1,4 @@
-export type AdminSection='dashboard'|'executive'|'analytics'|'finance'|'enquiries'|'orders'|'products'|'inventory'|'stock-adjustments'|'customers'|'imports'|'staff'|'permissions'|'audit'|'settings'|'roadmap'|'suppliers';
+export type AdminSection='dashboard'|'executive'|'analytics'|'finance'|'enquiries'|'orders'|'products'|'inventory'|'stock-adjustments'|'customers'|'imports'|'staff'|'permissions'|'audit'|'settings'|'roadmap'|'suppliers'|'shipping';
 export type AdminNavItem={id:string;label:string;section?:AdminSection;ownerOnly?:boolean};
 export const adminGroups:Array<{label:string;items:AdminNavItem[]}>= [
  {label:'Store',items:[
@@ -23,7 +23,7 @@ export const adminGroups:Array<{label:string;items:AdminNavItem[]}>= [
  ]},
  {label:'Customer support',items:[{id:'support',label:'Support inbox & tickets'},{id:'feedback',label:'Feedback & moderation'},{id:'customer-groups',label:'Customer groups'}]},
  {label:'Marketing',items:[{id:'campaigns',label:'Campaigns & newsletters'},{id:'subscribers',label:'Subscribers'},{id:'coupons',label:'Coupons & promotions'},{id:'marketing-analytics',label:'Marketing performance'}]},
- {label:'Shipping & services',items:[{id:'shipping',label:'Shipping & delivery rates'},{id:'dispatch',label:'Dispatch & fulfilment'},{id:'services',label:'Services & bookings'}]},
+ {label:'Shipping & services',items:[{id:'shipping',label:'Delivery services',section:'shipping'},{id:'dispatch',label:'Dispatch & fulfilment'},{id:'services',label:'Services & bookings'}]},
  {label:'Payments & finance',items:[{id:'payments',label:'Payments & gateways'},{id:'invoices',label:'Invoices & financial reports'},{id:'tax',label:'Tax settings & compliance'}]},
  {label:'Documents & content',items:[{id:'documents',label:'Document library'},{id:'content',label:'Website content & SEO'},{id:'email-templates',label:'Email templates'},{id:'course-materials',label:'Course materials'}]},
  {label:'Team & administration',items:[{id:'staff',label:'Staff & Roles',section:'staff',ownerOnly:true},{id:'permissions',label:'Permissions',section:'permissions'},{id:'tasks',label:'Tasks, calendar & shifts'},{id:'audit',label:'Audit Logs',section:'audit',ownerOnly:true},{id:'system',label:'System health & activity'},{id:'settings',label:'Settings',section:'settings'},{id:'roadmap',label:'Feature readiness',section:'roadmap'}]}

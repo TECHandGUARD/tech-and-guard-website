@@ -30,6 +30,7 @@ const coverage:Record<string,Capability>={
  inventory:{status:'Available',scope:'Shop and warehouse balances, variants, counts and reservations.',section:'inventory'},
  'stock-adjustments':{status:'Available',scope:'Record adjustments and inspect stock movement history.',section:'stock-adjustments'},
  imports:{status:'Available',scope:'Preview and import the product catalogue.',section:'imports'},
+ shipping:{status:'Partial',scope:'Save couriers and record waybills at dispatch. Carrier booking and live rates require integration.',section:'shipping'},
  suppliers:{status:'Partial',scope:'Record supplier orders, receive deliveries by SKU and close outstanding units. Track supplier-to-customer parcels by sales channel. Import parcels using the Tech & Guard CSV template. Automatic supplier feeds and seller-account synchronisation are pending.',section:'suppliers'},
  executive:{status:'Available',scope:'Review operational stock and order indicators.',section:'executive'},
  analytics:{status:'Partial',scope:'Request analytics. Sales attribution is pending.',section:'analytics'},
@@ -51,7 +52,7 @@ const plannedWork:Record<string,string>={
  subscribers:'Record consent and honour unsubscribe requests.',
  coupons:'Apply validated discounts consistently at checkout and on refunds.',
  'marketing-analytics':'Trace qualified enquiries and completed orders back to a campaign.',
- shipping:'Configure delivery areas, fees and collection options used by checkout.',
+
  services:'Schedule a service, assign staff and confirm the appointment.',
  invoices:'Issue numbered invoices and link credits to the original sale.',
  tax:'Apply approved tax rules and retain the rate used on each transaction.',
