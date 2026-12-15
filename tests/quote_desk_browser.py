@@ -19,6 +19,9 @@ def encode(value): return urlsafe_b64encode(json.dumps(value).encode()).decode()
 
 def verify(browser, base, width):
     rows=[]
+    carriers=['The Courier Guy']
+    shop_orders=workspace_records('corporate_list_shop_orders')
+    shop_orders[0].update(fulfilment_method='delivery',delivery_address={})
     parcels=[]
     purchase_orders=[]
     sample_order=dict(id='fixture-reserve',action='reserve',reference='SCI-042',department='Science',
@@ -46,7 +49,19 @@ def verify(browser, base, width):
         payload=request.post_data_json if request.method=='POST' else {}
         if name=='corporate_is_admin': data=True
         elif name=='corporate_staff_role': data='staff'
-        elif name in ('corporate_products','corporate_orders','corporate_list_shop_orders'): data=workspace_records(name)
+        elif name=='corporate_delivery_services':
+            if payload.get('new_name') and payload['new_name'] not in carriers: carriers.append(payload['new_name'])
+            data=carriers
+        elif name=='corporate_list_shop_orders': data=shop_orders
+        elif name=='corporate_update_shop_fulfilment':
+            assert payload['p_next_status']=='ready_for_dispatch'
+            shop_orders[0]['fulfilment_status']='ready_for_dispatch'
+            data=dict(id=shop_orders[0]['id'])
+        elif name=='corporate_dispatch_with_waybill':
+            assert payload['p_carrier']=='The Courier Guy' and payload['p_waybill']=='WAY-42'
+            shop_orders[0].update(fulfilment_status='dispatched',carrier=payload['p_carrier'],waybill=payload['p_waybill'])
+            data=dict(id=shop_orders[0]['id'])
+        elif name in ('corporate_products','corporate_orders'): data=workspace_records(name)
         elif name=='corporate_direct_shipment_list':
             data=[p for p in parcels if not payload['order_reference'] or p['order_ref']==payload['order_reference']]
         elif name=='corporate_direct_shipment_save':

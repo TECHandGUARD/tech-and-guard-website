@@ -3,6 +3,7 @@ import type {Product} from './commerce';
 import {storeRequest,StoreRejection} from './store-api';
 
 import {salesChannels as channels} from './parcel-import';
+import {TrackingDetails,CarrierField} from './DeliveryServices';
 import {ParcelImport} from './ParcelImport';
 type Parcel={id:string;channel:string;order_ref:string;supplier:string;parcel_ref:string;lines:{sku:string;quantity:number}[];status:string;carrier:string|null;tracking:string|null};
 type Command={parcel_id:string;details:Record<string,unknown>};
@@ -64,11 +65,11 @@ export function DirectShipments({products}:{products:Product[]}){
    {!parcels.length&&<p>No parcels found.</p>}
    {parcels.map(p=><article key={p.id} className="store-panel"><h3>{p.channel} · {p.order_ref}</h3>
     <p>{p.status} · {p.supplier} · {p.parcel_ref}</p><ul>{p.lines.map(l=><li key={l.sku}>{l.sku} × {l.quantity}</li>)}</ul>
-    {p.tracking&&<p>{p.carrier} · {p.tracking}</p>}
+    {p.tracking&&<TrackingDetails carrier={p.carrier??'Courier'} waybill={p.tracking}/>}
     {p.status==='Awaiting dispatch'&&<><button disabled={locked} onClick={()=>setEditor(p.id)}>Record dispatch</button> <button disabled={locked} onClick={()=>setEditor('cancel-'+p.id)}>Cancel parcel</button></>}
     {p.status==='Dispatched'&&<button disabled={locked} onClick={()=>setEditor('deliver-'+p.id)}>Mark delivered</button>}
     {editor===p.id&&<form className="product-editor" onSubmit={e=>{e.preventDefault();const d=new FormData(e.currentTarget);void save({parcel_id:p.id,details:{action:'Dispatched',carrier:d.get('carrier'),tracking:d.get('tracking')}});}}>
-     <fieldset disabled={locked}><legend>Dispatch details</legend><label>Carrier<input required maxLength={120} name="carrier"/></label><label>Tracking reference<input required maxLength={120} name="tracking"/></label><button>Confirm dispatch</button></fieldset></form>}
+     <fieldset disabled={locked}><legend>Dispatch details</legend><CarrierField custom/><label>Tracking reference<input required maxLength={120} name="tracking"/></label><button>Confirm dispatch</button></fieldset></form>}
     {(editor==='cancel-'+p.id||editor==='deliver-'+p.id)&&<p><button disabled={locked} onClick={()=>void save({parcel_id:p.id,details:{action:editor.startsWith('cancel-')?'Cancelled':'Delivered'}})}>{editor.startsWith('cancel-')?'Confirm cancellation':'Confirm delivery'}</button> <button disabled={locked} onClick={()=>setEditor('')}>Go back</button></p>}
    </article>)}
    <button disabled={!offset||locked} onClick={()=>setOffset(offset-25)}>Previous parcels</button> Page {offset/25+1} <button disabled={parcels.length<25||locked} onClick={()=>setOffset(offset+25)}>Next parcels</button>

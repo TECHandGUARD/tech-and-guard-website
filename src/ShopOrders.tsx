@@ -3,6 +3,8 @@ import { useState } from 'react';
 import { money, type ShopOrder } from './commerce';
 import { storeRequest } from './store-api';
 
+import {CarrierField,TrackingDetails} from './DeliveryServices';
+
 const nextStatus: Partial<Record<ShopOrder['fulfilment_status'], ShopOrder['fulfilment_status']>> = {
   payment_review: 'processing', processing: 'ready_for_dispatch', ready_for_dispatch: 'dispatched', dispatched: 'delivered',
 };
@@ -12,6 +14,7 @@ function addressText(address: Record<string, string>) {
 }
 
 export function ShopOrders({ orders, refresh, fulfilOnly=false }: { fulfilOnly?: boolean; orders: ShopOrder[]; refresh: () => Promise<void> }) {
+  const [dispatchId,setDispatchId]=useState('');
   const [query, setQuery] = useState('');
   const [payment, setPayment] = useState('all');
   const queue = fulfilOnly ? orders.filter(needsFulfilment) : orders;
@@ -22,14 +25,14 @@ export function ShopOrders({ orders, refresh, fulfilOnly=false }: { fulfilOnly?:
   });
   const [busy, setBusy] = useState('');
   const [message, setMessage] = useState('');
-  const move = async (order: ShopOrder, status: ShopOrder['fulfilment_status']) => {
+  const move = async (order: ShopOrder, status: ShopOrder['fulfilment_status'], dispatch?:FormData) => {
     if (status === 'refunded' && !window.confirm('Confirm that you have already completed the refund in PayFast. This only records the completed refund in the store.')) return;
     setBusy(order.id); setMessage('');
     try {
-      await storeRequest('/rest/v1/rpc/corporate_update_shop_fulfilment', {
-        method: 'POST', body: JSON.stringify({ p_order_id: order.id, p_next_status: status, p_expected_updated_at: order.updated_at }),
+      await storeRequest(dispatch?'/rest/v1/rpc/corporate_dispatch_with_waybill':'/rest/v1/rpc/corporate_update_shop_fulfilment', {
+        method: 'POST', body: JSON.stringify({ p_order_id: order.id, ...(dispatch?{p_carrier:dispatch.get('carrier'),p_waybill:dispatch.get('waybill')}:{p_next_status:status}), p_expected_updated_at: order.updated_at }),
       });
-      await refresh(); setMessage(`Order ${order.id.slice(0, 8)} updated to ${status.replace(/_/g, ' ')}.`);
+      setDispatchId('');await refresh(); setMessage(`Order ${order.id.slice(0, 8)} updated to ${status.replace(/_/g, ' ')}.`);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'Order could not be updated. Refresh and try again.');
     } finally { setBusy(''); }
@@ -61,7 +64,11 @@ export function ShopOrders({ orders, refresh, fulfilOnly=false }: { fulfilOnly?:
         <ul className="shop-order-items">{order.items.map((item,index)=><li key={`${item.sku}-${index}`}><span>{item.quantity} × {item.title}{item.options ? ` · ${item.options}` : ''}</span><strong>{money(item.unit_price_cents * item.quantity)}</strong></li>)}</ul>
         {order.payfast_payment_id && <p className="shop-payment-reference"><strong>PayFast reference:</strong> {order.payfast_payment_id}</p>}
         {order.payment_events.length > 0 && <details><summary>Payment events ({order.payment_events.length})</summary><ul>{order.payment_events.map((event,index)=><li key={`${event.event_type}-${index}`}><strong>{event.event_type.replace(/_/g,' ')}</strong> · {new Date(event.created_at).toLocaleString('en-ZA')}{event.provider_payment_id?` · ${event.provider_payment_id}`:''}{event.details.received_amount_cents?` · received ${money(Number(event.details.received_amount_cents))}`:''}</li>)}</ul></details>}
-        <footer>{action && order.payment_status === 'paid' && <button className="button secondary" disabled={!!busy} onClick={()=>void move(order,action)}>{busy===order.id?'Saving…':order.fulfilment_status==='payment_review'?'Resolve review and process':'Mark '+action.replace(/_/g,' ')}</button>}
+        {order.carrier&&order.waybill&&<TrackingDetails carrier={order.carrier} waybill={order.waybill}/>}
+        {dispatchId===order.id&&action==='dispatched'&&<form className="product-editor" onSubmit={e=>{e.preventDefault();void move(order,'dispatched',new FormData(e.currentTarget));}}>
+          <fieldset disabled={!!busy}><legend>Dispatch delivery order</legend><CarrierField/><label>Waybill number<input required name="waybill" maxLength={120}/></label>
+          <button className="button primary">Confirm courier dispatch</button><button type="button" onClick={()=>setDispatchId('')}>Cancel</button></fieldset></form>}
+        <footer>{action && order.payment_status === 'paid' && <button className="button secondary" disabled={!!busy} onClick={()=>{if(action==='dispatched'&&order.fulfilment_method==='delivery')setDispatchId(order.id);else void move(order,action);}}>{busy===order.id?'Saving…':order.fulfilment_status==='payment_review'?'Resolve review and process':'Mark '+action.replace(/_/g,' ')}</button>}
           {order.payment_status==='paid'&&order.fulfilment_status!=='refunded'&&<button className="button secondary" disabled={!!busy} onClick={()=>void move(order,'refunded')}>Record completed refund</button>}</footer>
       </article>;
     })}</div>

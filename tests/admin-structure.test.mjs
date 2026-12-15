@@ -6,7 +6,7 @@ test('admin routes reject unknown, planned and owner-only views for staff',()=>{
  assert.equal(parseAdminSection('#audit',false),'dashboard');
  assert.equal(parseAdminSection('#staff',false),'dashboard');
  assert.equal(parseAdminSection('#audit',true),'audit');
- assert.equal(parseAdminSection('#shipping',true),'dashboard');
+ assert.equal(parseAdminSection('#shipping',false),'shipping');
  assert.equal(parseAdminSection('#access_token=untrusted',true),'dashboard');
  assert.equal(parseAdminSection('#suppliers',false),'suppliers');
  assert.ok(!availableAdminItems(false).some(i=>i.ownerOnly));
