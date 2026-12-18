@@ -197,6 +197,33 @@ def verify_gallery(browser, base_url, width, enquiry_origin=FIXTURE):
     page.set_default_timeout(8000)
     try:
         page.goto(base_url + "/")
+        # Corporate identity: preserve approved assets and keep copy clear of the image.
+        shell = page.locator(".corporate-shell")
+        expect(shell.locator(".site-header .brand-shield")).to_have_attribute("src", "/images/card-shield.webp")
+        expect(shell.locator(".hero-photo img")).to_have_attribute("src", "/images/founder-laptop.webp")
+        expect(shell.locator(".core-services .home-service")).to_have_count(5)
+        expect(shell.locator(".core-services img").nth(1)).to_have_attribute("src", "/images/independent-shop-owner.webp")
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), f"home overflows at {width}px"
+        assert page.evaluate("""() => {
+          const copy = document.querySelector('.hero-copy').getBoundingClientRect();
+          const photo = document.querySelector('.hero-photo').getBoundingClientRect();
+          return copy.right <= photo.left + 1 || copy.bottom <= photo.top + 1;
+        }"""), f"hero copy overlaps image at {width}px"
+        assert page.evaluate("""() => getComputedStyle(document.querySelector('.site-header')).backgroundColor
+          === getComputedStyle(document.querySelector('.corporate-footer')).backgroundColor""")
+        if width <= 1050:
+            toggle = page.locator(".site-header .menu-toggle")
+            toggle.click()
+            expect(toggle).to_have_attribute("aria-expanded", "true")
+            expect(page.get_by_role("navigation", name="Main navigation")).to_be_visible()
+            page.keyboard.press("Escape")
+            expect(toggle).to_be_focused()
+            expect(toggle).to_have_attribute("aria-expanded", "false")
+        skip = page.get_by_role("link", name="Skip to content")
+        skip.focus()
+        page.keyboard.press("Enter")
+        expect(page.locator("main#main")).to_be_focused()
+        expect(shell.locator(".corporate-footer a[href='/privacy/']")).to_be_visible()
         home_links = page.get_by_role("link", name="Explore design themes")
         expect(home_links).to_have_count(3)
         home_links.first.click()
@@ -382,3 +409,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
