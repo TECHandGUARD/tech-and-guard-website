@@ -1,0 +1,225 @@
+/*
+ * Corporate identity — one public-shell design system.
+ * The original shield, all photographs, video and theme-demo assets are retained.
+ * Admin and stand-alone theme experiences do not render inside corporate-shell.
+ */
+.corporate-shell {
+  --brand-navy: #0d1b2a;
+  --brand-navy-raised: #142a3d;
+  --brand-silver: #c0c0c0;
+  --brand-cyan: #00b4d8;
+  --brand-cyan-light: #72d9eb;
+  --brand-orange: #e59a58;
+  --brand-orange-hover: #edaa73;
+  --brand-surface: #f2f6f9;
+  --ink: #12283b;
+  --blue: #096d82;
+  --muted: #4c6071;
+  --border: #d4e0e8;
+  --brand-radius: 12px;
+  --brand-shadow: 0 8px 24px rgb(13 27 42 / 7%);
+  color: var(--ink);
+  background: #fff;
+}
+.corporate-shell > main {
+  min-height: 45vh;
+  scroll-margin-top: 100px;
+}
+.corporate-shell > main:focus-visible { outline-offset: -4px; }
+.corporate-shell .label { color: var(--blue); letter-spacing: .12em; }
+.corporate-shell :where(a,button,input,select,textarea):focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+.corporate-shell .site-header {
+  background: var(--brand-navy);
+  border-bottom: 0;
+  box-shadow: 0 3px 16px rgb(13 27 42 / 12%);
+}
+.corporate-shell .site-header::after {
+  height: 2px;
+  background: linear-gradient(90deg,var(--brand-cyan) 70%,var(--brand-orange));
+  box-shadow: none;
+}
+.corporate-shell .header-inner { min-height: 84px; gap: 24px; flex-wrap: nowrap; }
+.corporate-shell .brand .brand-wordmark { color: var(--brand-silver); }
+.corporate-shell .brand .brand-wordmark > span { color: var(--brand-cyan); }
+.corporate-shell .brand .brand-lockup small { color: #e1e7ed; }
+.corporate-shell .site-header .nav { gap: clamp(14px,1.7vw,27px); flex-wrap: nowrap; }
+.corporate-shell .site-header .nav a { color: #e4ebf0; white-space: nowrap; font-weight: 650; }
+.corporate-shell .site-header .nav a:hover,
+.corporate-shell .site-header .nav a[aria-current] {
+  color: var(--brand-cyan-light);
+  border-bottom-color: var(--brand-cyan);
+}
+.corporate-shell .site-header .nav a[href="/contact/"]:not([aria-current]) {
+  color: var(--brand-orange);
+}
+.corporate-shell :is(.site-header,.home-hero,.featured-projects,.cta,.corporate-footer,.mobile-bottom-nav) :is(a,button):focus-visible {
+  outline-color: var(--brand-cyan-light);
+}
+
+/* Separate the message from the original photograph; no text across the face. */
+.corporate-shell .home-hero.container {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,1.08fr);
+  align-items: center;
+  gap: clamp(26px,4vw,64px);
+  min-height: 0;
+  padding: clamp(42px,5vw,78px) max(24px,calc((100vw - 1160px)/2));
+  background: var(--brand-navy);
+  overflow: visible;
+}
+.corporate-shell .home-hero::after { display: none; }
+.corporate-shell .home-hero .hero-copy { width: 100%; min-width: 0; padding: 0; }
+.corporate-shell .home-hero .label { color: var(--brand-cyan-light); }
+.corporate-shell .home-hero h1 {
+  font-size: clamp(36px,4.1vw,60px);
+  line-height: 1.08;
+  letter-spacing: -.047em;
+  margin-bottom: 0;
+}
+.corporate-shell .home-hero h1 em { color: var(--brand-orange); }
+.corporate-shell .home-hero p { color: #d8e3eb; font-size: clamp(16px,1.4vw,18px); line-height: 1.65; margin: 22px 0 28px; }
+.corporate-shell .home-hero .hero-photo {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  padding: 0;
+  aspect-ratio: 16/9;
+  border: 1px solid #35566d;
+  border-radius: var(--brand-radius);
+  background: var(--brand-navy-raised);
+  box-shadow: 0 18px 38px rgb(0 0 0 / 18%);
+}
+.corporate-shell .home-hero .hero-photo img { width: 100%; height: 100%; object-fit: cover; object-position: center; filter: none; }
+.corporate-shell .button { min-height: 46px; border-radius: 9px; font-weight: 700; }
+.corporate-shell :is(.home-hero,.cta,.contact-layout,.campaign-film,.project-description) .button.primary {
+  background: var(--brand-orange);
+  color: var(--brand-navy);
+  border-color: var(--brand-orange);
+  box-shadow: none;
+}
+.corporate-shell :is(.home-hero,.cta,.contact-layout,.campaign-film,.project-description) .button.primary:hover:not(:disabled) {
+  background: var(--brand-orange-hover);
+  border-color: var(--brand-orange-hover);
+}
+.corporate-shell .home-hero .button.secondary { color: #edf5fa; border-color: #7691a5; background: transparent; }
+.corporate-shell .home-hero .button.secondary:hover { background: var(--brand-navy-raised); }
+.corporate-shell .text-link { color: var(--blue); }
+.corporate-shell .text-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+.corporate-shell .trust-strip { background: var(--brand-navy-raised); border-color: #345369; border-bottom: 2px solid var(--brand-cyan); }
+.corporate-shell .trust-grid > div { border-color: #365267; }
+.corporate-shell .trust-grid svg { color: var(--brand-cyan-light); }
+
+/* Keep every service photograph; improve hierarchy and consistent spacing. */
+.corporate-shell .core-services { background: var(--brand-surface); padding-block: clamp(42px,5vw,72px); }
+.corporate-shell .core-services .home-services { gap: 17px; }
+.corporate-shell .core-services .home-service {
+  border-radius: var(--brand-radius);
+  border-color: var(--border);
+  box-shadow: var(--brand-shadow);
+}
+.corporate-shell .core-services .home-service:hover { border-color: var(--blue); }
+.corporate-shell .core-services .service-card-copy { padding: 18px 15px 16px; }
+.corporate-shell .core-services .service-card-icon {
+  background: var(--brand-navy);
+  color: var(--brand-cyan-light);
+  border-radius: 8px;
+}
+.corporate-shell .core-services .home-service h3 { font-size: 17px; line-height: 1.3; }
+.corporate-shell .core-services .home-service p { color: var(--muted); line-height: 1.55; }
+.corporate-shell .core-services .service-card-link { color: var(--blue); }
+.corporate-shell .featured-projects {
+  background: var(--brand-navy);
+  border-radius: var(--brand-radius);
+  margin-block: clamp(30px,4vw,60px);
+  padding: clamp(22px,3vw,40px);
+  gap: 20px;
+}
+.corporate-shell .featured-projects .label,
+.corporate-shell .featured-projects .project-action { color: var(--brand-cyan-light); }
+.corporate-shell .featured-project-card { background: var(--brand-navy-raised); border: 1px solid #426177; border-radius: var(--brand-radius); }
+.corporate-shell .featured-project-icon { background: var(--brand-navy); color: var(--brand-cyan-light); }
+.corporate-shell .project-pill { background: #285649; color: #e9fff8; }
+.corporate-shell .human-section {
+  background: var(--brand-surface); border-color: var(--border);
+  border-radius: var(--brand-radius);
+}
+.corporate-shell .human-intro .label,
+.corporate-shell .human-intro .text-link,
+.corporate-shell .home-promise svg { color: var(--blue); }
+.corporate-shell .human-steps > div > span { background: var(--brand-navy); color: var(--brand-cyan-light); border-radius: 8px; }
+.corporate-shell .cta { background: var(--brand-navy); border: 1px solid #345369; border-radius: var(--brand-radius); }
+.corporate-shell .cta .label { color: var(--brand-cyan-light); }
+.corporate-shell .cta p { color: #dce6ee; }
+.corporate-shell .page-intro { padding-block: clamp(40px,5vw,72px); margin-bottom: clamp(24px,4vw,48px); }
+.corporate-shell .page-intro h1 { line-height: 1.12; }
+.corporate-shell .service-icon { background: #e1f3f7; color: var(--blue); border-radius: 10px; }
+.corporate-shell .feature-list svg { color: var(--blue); }
+.corporate-shell :is(.company-card,.contact-form,.campaign-film,.project-visual) { border-radius: var(--brand-radius); border-color: var(--border); }
+.corporate-shell :is(.company-card,.campaign-film) { background: var(--brand-surface); }
+.corporate-shell .contact-layout .contact-email { color: var(--blue); }
+.corporate-shell .contact-layout aside .actions svg { margin: 0; color: currentColor; }
+.corporate-shell .principles > div { border-color: var(--brand-cyan); }
+.corporate-shell .journal { --journal-ink: var(--ink); --journal-muted: var(--muted); }
+.corporate-shell .journal-cover { background: var(--brand-navy); }
+.corporate-shell .journal-play { background: var(--brand-orange); color: var(--brand-navy); }
+.corporate-shell .journal-play:hover { background: var(--brand-orange-hover); }
+.corporate-shell .journal :is(.journal-link,.journal-back) { color: var(--blue); }
+.corporate-shell .journal-film-detail { background: var(--brand-surface); border-color: var(--border); }
+
+/* Consistent brand lock-up, clear corporate links and legal information. */
+.corporate-shell .corporate-footer { background: var(--brand-navy); border-top: 2px solid var(--brand-cyan); color: #eef4f8; }
+.corporate-shell .corporate-footer .footer-grid { grid-template-columns: minmax(0,1.45fr) minmax(0,.8fr) minmax(0,1fr) minmax(0,1.2fr); gap: 26px; }
+.corporate-shell .corporate-footer .brand { background: transparent; padding: 0; border-radius: 0; }
+.corporate-shell .corporate-footer .footer-grid h4 { color: #f3f7f9; font-size: 14px; }
+.corporate-shell .corporate-footer .footer-grid p,
+.corporate-shell .corporate-footer .footer-grid > div > a:not(.brand) { color: #ced9e2; font-size: 13px; overflow-wrap: anywhere; }
+.corporate-shell .corporate-footer .footer-grid > div > a:not(.brand):hover { color: var(--brand-cyan-light); text-decoration: underline; text-underline-offset: 4px; }
+.corporate-shell .corporate-footer .footer-bottom { border-color: #365267; color: #ced9e2; font-size: 12px; }
+@media (max-width: 1050px) {
+  .corporate-shell .header-inner { min-height: 76px; }
+  .corporate-shell .site-header .menu-toggle { display: grid; place-items: center; color: #eef4f8; min-width: 44px; min-height: 44px; }
+  .corporate-shell .site-header .nav { display: none; position: absolute; top: 100%; left: 0; right: 0; padding: 12px max(24px,calc((100vw - 1160px)/2)); background: var(--brand-navy); border-bottom: 2px solid var(--brand-cyan); max-height: calc(100dvh - 88px); overflow-y: auto; }
+  .corporate-shell .site-header .nav.open { display: flex; flex-direction: column; align-items: stretch; gap: 2px; }
+  .corporate-shell .site-header .nav a { padding: 12px 8px; }
+  .corporate-shell .corporate-footer .footer-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 700px) {
+  .corporate-shell > main { scroll-margin-top: 84px; }
+  .corporate-shell .header-inner { gap: 8px; min-height: 74px; }
+  .corporate-shell .brand .brand-wordmark { font-size: clamp(17px,5vw,23px); }
+  .corporate-shell .brand .brand-lockup small { font-size: clamp(8px,2.3vw,10px); }
+  .corporate-shell .site-header .nav { max-height: calc(100dvh - 150px); }
+  .corporate-shell .home-hero.container { grid-template-columns: minmax(0,1fr); gap: 24px; padding: 34px 18px 24px; }
+  .corporate-shell .home-hero h1 { font-size: clamp(34px,9vw,46px); }
+  .corporate-shell .home-hero .hero-photo { aspect-ratio: 16/10; }
+  .corporate-shell .home-hero .actions { gap: 10px; }
+  .corporate-shell .home-hero .button { padding: 12px 16px; font-size: 13px; }
+  .corporate-shell .core-services .home-services { gap: 12px; }
+  .corporate-shell .core-services .service-card-copy { padding: 12px 14px; min-width: 0; }
+  .corporate-shell .core-services .home-service p { display: block; min-height: 0; margin-bottom: 12px; }
+  .corporate-shell .core-services .home-service .service-card-link { margin-top: auto; }
+  .corporate-shell .featured-projects { padding: 20px 16px; }
+  .corporate-shell .featured-project-card { align-items: flex-start; }
+  .corporate-shell .featured-project-card > div:last-child { min-width: 0; }
+  .corporate-shell .project-action { margin: 8px 0 0; display: flex; }
+  .corporate-shell .corporate-footer { padding-bottom: calc(14px + env(safe-area-inset-bottom,0px)); }
+  .corporate-shell .corporate-footer .footer-grid > div:first-child,
+  .corporate-shell .corporate-footer .footer-grid > div:last-child { grid-column: 1/-1; }
+  .corporate-shell .mobile-bottom-nav { background: var(--brand-navy); border-color: #426177; }
+  .corporate-shell .mobile-bottom-nav a[aria-current] { color: var(--brand-cyan-light); }
+}
+@media (max-width: 360px) {
+  .corporate-shell .corporate-footer .footer-grid { grid-template-columns: minmax(0,1fr); }
+  .corporate-shell .site-header .brand-shield { width: 34px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .corporate-shell .button, .corporate-shell .home-service, .corporate-shell .featured-project-card { transition: none; }
+  .corporate-shell :is(.button,.home-service,.featured-project-card):hover { transform: none; }
+}
