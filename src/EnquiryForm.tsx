@@ -78,6 +78,7 @@ export function EnquiryForm({kind,items=[],topics=[],initialTopic='',initialThem
    const id=await storeRequest('/rest/v1/rpc/corporate_submit_enquiry',{method:'POST',body:JSON.stringify({...payload,p_key:attempt.current.key})});
    if(typeof id!=='string'||!id)throw new Error('The service did not confirm receipt. Retry or use email.');
    setReference(id);
+   window.dispatchEvent(new Event('tg:enquiry-confirmed'));
    setNotification('pending');
    void storeRequest('/functions/v1/store-enquiry-notification',{
     method:'POST',body:JSON.stringify({id,email:email.trim().toLowerCase()}),
