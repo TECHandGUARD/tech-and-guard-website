@@ -1,9 +1,21 @@
+import {useEffect, useState} from 'react';
 import './festive-campaign.css';
 const path='/festive-2027/index.html';
 const asset='/festive-2027/assets/';
 export function FestiveWelcome() {
-  // Proposed end: midnight on 6 January 2027 South African time. Only the temporary homepage welcome expires.
-  if(Date.now()>=Date.parse('2027-01-06T00:00:00+02:00'))return null;
+  // The homepage-only welcome expires at 19:00 SAST on 26 December 2026.
+  const deadline=Date.parse('2026-12-26T19:00:00+02:00');
+  const [visible,setVisible]=useState(()=>Date.now()<deadline);
+  useEffect(()=>{
+    const check=()=>setVisible(Date.now()<deadline);
+    check();
+    const remaining=deadline-Date.now();
+    const timer=remaining>0?window.setTimeout(check,remaining):undefined;
+    window.addEventListener('focus',check);
+    document.addEventListener('visibilitychange',check);
+    return ()=>{if(timer!==undefined)window.clearTimeout(timer);window.removeEventListener('focus',check);document.removeEventListener('visibilitychange',check);};
+  },[deadline]);
+  if(!visible)return null;
   return <aside className="festive-welcome container" aria-label="Festive gift"><span>🎁 Your free 2027 digital starter kits are here.</span><a href={path}>Open your gift →</a></aside>;
 }
 export function FestiveCampaignCard(){
