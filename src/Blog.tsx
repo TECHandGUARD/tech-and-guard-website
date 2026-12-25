@@ -2,6 +2,7 @@ import {SocialFeed} from './SocialFeed';
 import {ArrowLeft, ArrowRight, Play} from 'lucide-react';
 import {blogHome, lindiFilm, productGuide} from './blog-content';
 import {LindiVideo} from './LindiVideo';
+import {FestiveCampaignCard} from './FestiveCampaignCard';
 import {onlineStoreService} from './store-themes';
 
 const storeQuote = '/contact/?service=' + encodeURIComponent(onlineStoreService);
@@ -17,6 +18,7 @@ function BlogHome() {
         <h1>{blogHome.title}</h1>
         <p>Films and field notes for small businesses selling online in South Africa.</p>
       </header>
+      <FestiveCampaignCard/>
       <article className="journal-cover" aria-labelledby="cover-title">
         <div className="journal-cover-copy">
           <p className="journal-kicker">Campaign film · 1 minute</p>
@@ -97,3 +99,4 @@ export function Blog({path}: {path: string}) {
   if (path === productGuide.path) return <ProductPageGuide/>;
   return <BlogHome/>;
 }
+
